@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulsePress: get the app, join our reporters</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#111827;line-height:1.5}
+main{max-width:640px;margin:auto;padding:24px}
+h1{font-size:2.4rem;margin:.5em 0 0}
+a.get,button{display:inline-block;background:#111827;color:#fff;border:0;border-radius:12px;padding:14px 20px;margin:6px 6px 6px 0;text-decoration:none;font:inherit}
+input,textarea{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #d1d5db;border-radius:10px;font:inherit}
+</style>
+<main>
+<h1>PulsePress</h1>
+<p>World news and our own reporters, to read, watch and listen to.</p>
+<a class="get" id="apk">Get yourself one for Android</a>
+<a class="get" id="exe">Get yourself one for Windows</a>
+<p id="state">Checking for the latest version…</p>
+<h2>We’re hiring reporters</h2>
+<p>Write, film or record the stories around you. Tell us about yourself and the topics you want to cover.</p>
+<form id="form">
+<input name="name" placeholder="Your name" required maxlength="100">
+<input name="email" type="email" placeholder="Email" required maxlength="200">
+<textarea name="about" rows="5" placeholder="Experience, topics, location" required maxlength="2000"></textarea>
+<button>Apply</button>
+<p id="sent"></p>
+</form>
+</main>
+<script>
+const owner = location.hostname.split('.')[0];
+const $ = id => document.getElementById(id);
+fetch(`https://api.github.com/repos/${owner}/pulsepress-releases/releases/latest`)
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(r => {
+    for (const type of ['apk', 'exe']) {
+      const file = r.assets.find(a => a.name.endsWith('.' + type));
+      if (file) $(type).href = file.browser_download_url;
+    }
+    $('state').textContent = 'Latest version: ' + r.tag_name;
+  })
+  .catch(() => $('state').textContent = 'Downloads are not available yet. Please check back soon.');
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    const r = await fetch('https://yqpgdheznkcvtffswelt.supabase.co/rest/v1/applications', {
+      method: 'POST',
+      headers: { apikey: 'sb_publishable_DzOATT374hUT5xfDxPIGew_RtN3CAuy', 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (!r.ok) throw 0;
+    form.reset();
+    $('sent').textContent = 'Thank you. We received your application.';
+  } catch {
+    $('sent').textContent = 'That didn’t send. Please try again.';
+  }
+};
+</script>
